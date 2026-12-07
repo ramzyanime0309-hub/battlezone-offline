@@ -156,5 +156,36 @@ func _run_smoke_test() -> void:
 		_fail("AI rivals did not move after the race started")
 		return
 
-	print("SMOKE TEST PASSED: scene, camera, countdown, start checkpoint, acceleration, nitro, right steering and AI movement.")
+	# Exercise the complete checkpoint sequence three times without relying on
+	# frame-perfect manual driving, then verify the race enters its finished state.
+	var lap_checkpoints: Array[Vector3] = [
+		Vector3(39, 0.65, 27),
+		Vector3(39, 0.65, -27),
+		Vector3(-39, 0.65, -27),
+		Vector3(-39, 0.65, 27),
+		Vector3(0, 0.65, 27)
+	]
+	for expected_lap in range(2, 5):
+		for checkpoint_position in lap_checkpoints:
+			player.global_position = checkpoint_position
+			race_root.call("_check_checkpoint")
+		if int(race_root.get("lap")) != expected_lap:
+			_fail("checkpoint sequence did not advance to lap %d" % expected_lap)
+			return
+		if expected_lap < 4 and bool(race_root.get("finished")):
+			_fail("race finished before completing three laps")
+			return
+
+	if not bool(race_root.get("finished")) or bool(race_root.get("race_started")):
+		_fail("race did not enter the finished state after three laps")
+		return
+	if player.race_enabled:
+		_fail("player controls remained enabled after finishing")
+		return
+	var finish_status := race_root.get("status_label") as Label
+	if finish_status == null or not finish_status.text.begins_with("FINISH!"):
+		_fail("finish HUD did not display the final race time")
+		return
+
+	print("SMOKE TEST PASSED: garage, car stats, camera, countdown, driving, nitro, steering, drift, AI and full three-lap finish flow.")
 	quit(0)
