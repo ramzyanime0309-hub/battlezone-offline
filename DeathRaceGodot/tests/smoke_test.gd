@@ -166,9 +166,16 @@ func _run_smoke_test() -> void:
 		Vector3(0, 0.65, 27)
 	]
 	for expected_lap in range(2, 5):
-		for checkpoint_position in lap_checkpoints:
-			player.global_position = checkpoint_position
+		# Completing a lap resets next_checkpoint to index 0, so the next
+		# lap must cross the start/finish checkpoint before the four corners.
+		if expected_lap > 2:
+			player.global_position = lap_checkpoints[4]
 			race_root.call("_check_checkpoint")
+		for checkpoint_index in range(4):
+			player.global_position = lap_checkpoints[checkpoint_index]
+			race_root.call("_check_checkpoint")
+		player.global_position = lap_checkpoints[4]
+		race_root.call("_check_checkpoint")
 		if int(race_root.get("lap")) != expected_lap:
 			_fail("checkpoint sequence did not advance to lap %d" % expected_lap)
 			return
