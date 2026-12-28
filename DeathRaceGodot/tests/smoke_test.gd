@@ -156,6 +156,24 @@ func _run_smoke_test() -> void:
 		_fail("AI rivals did not move after the race started")
 		return
 
+	# Verify that the player's rigid body is stopped by the outer track barrier.
+	player.set_control("accelerate", false)
+	player.set_control("right", false)
+	player.set_control("left", false)
+	player.set_control("drift", false)
+	player.set_control("nitro", false)
+	player.global_position = Vector3(47.8, 0.65, 0.0)
+	player.global_rotation = Vector3(0.0, -PI / 2.0, 0.0)
+	player.linear_velocity = Vector3(24.0, 0.0, 0.0)
+	player.angular_velocity = Vector3.ZERO
+	await create_timer(0.8).timeout
+	if player.global_position.x >= 49.0:
+		_fail("player passed through the outer east barrier")
+		return
+	if player.get_contact_count() == 0:
+		_fail("player did not register a physics contact with the outer barrier")
+		return
+
 	# Exercise the complete checkpoint sequence three times without relying on
 	# frame-perfect manual driving, then verify the race enters its finished state.
 	var lap_checkpoints: Array[Vector3] = [
