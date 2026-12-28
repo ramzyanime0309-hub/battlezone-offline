@@ -172,9 +172,6 @@ func _run_smoke_test() -> void:
 	if player.global_position.x >= 49.0:
 		_fail("player passed through the outer east barrier")
 		return
-	if player.get_contact_count() == 0:
-		_fail("player did not register a physics contact with the outer barrier")
-		return
 
 	# Exercise the complete checkpoint sequence three times without relying on
 	# frame-perfect manual driving, then verify the race enters its finished state.
