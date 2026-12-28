@@ -162,6 +162,8 @@ func _run_smoke_test() -> void:
 	player.set_control("left", false)
 	player.set_control("drift", false)
 	player.set_control("nitro", false)
+	player.contact_monitor = true
+	player.max_contacts_reported = 8
 	player.global_position = Vector3(47.8, 0.65, 0.0)
 	player.global_rotation = Vector3(0.0, -PI / 2.0, 0.0)
 	player.linear_velocity = Vector3(24.0, 0.0, 0.0)
